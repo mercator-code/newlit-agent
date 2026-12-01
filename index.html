@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="description" content="Eine Lernumgebung, die dich beim digitalen Recherchieren unterstützt.">
+  <title>Digital lesen – Recherchieren</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192641;
+      --muted: #64728a;
+      --line: #e0e7f0;
+      --paper: #fff;
+      --canvas: #f4f7fb;
+      --blue: #3156c8;
+      --blue-dark: #233f9d;
+      --blue-pale: #edf2ff;
+      --teal: #167c79;
+      --shadow: 0 10px 28px rgba(30, 48, 82, .07);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+    button, textarea { font: inherit; }
+    .topbar { padding: 1rem clamp(1rem, 4vw, 3rem); background: var(--paper); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 1480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1.3rem; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: .85rem; }
+    .brand-mark { width: 2.8rem; height: 2.8rem; display: grid; place-items: center; border-radius: 14px; background: var(--blue-pale); color: var(--blue); font-size: 1.3rem; font-weight: 850; }
+    h1 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); letter-spacing: -.025em; }
+    .subtitle { margin: .15rem 0 0; color: var(--muted); font-size: .88rem; }
+    .process-nav { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .process-button { min-height: 48px; padding: .65rem 1rem; border: 1px solid #d5deed; border-radius: 12px; background: #f5f7fa; color: #78849a; font-weight: 750; }
+    .process-button[aria-current="step"] { background: var(--blue); border-color: var(--blue); color: white; box-shadow: 0 5px 14px rgba(49, 86, 200, .22); }
+    .process-button:disabled { cursor: not-allowed; }
+    main { max-width: 1480px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem); }
+    .page-intro { margin: 0 0 1.2rem; }
+    .eyebrow { color: var(--teal); font-weight: 850; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
+    .page-intro h2 { margin: .25rem 0 0; font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -.035em; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, .95fr); gap: 1.2rem; align-items: start; }
+    .panel { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .chat-panel { min-height: 610px; display: flex; flex-direction: column; overflow: hidden; }
+    .panel-heading { padding: 1.25rem 1.4rem; border-bottom: 1px solid var(--line); }
+    .panel-heading h3, .strategy-header h3 { margin: 0; font-size: 1.1rem; }
+    .panel-heading p, .strategy-header p { margin: .25rem 0 0; color: var(--muted); font-size: .87rem; }
+    .chat-content { padding: clamp(1.1rem, 2.5vw, 1.8rem); flex: 1; }
+    .welcome { border: 1px solid #dce6ff; border-radius: 16px; background: linear-gradient(135deg, #f3f6ff, #fff); padding: 1.15rem 1.25rem; color: #31415f; }
+    .agent-label { display: flex; align-items: center; gap: .55rem; margin-bottom: .65rem; color: var(--blue-dark); font-size: .82rem; font-weight: 850; }
+    .agent-dot { display: inline-block; width: .65rem; height: .65rem; background: #65b99c; border-radius: 50%; }
+    .welcome p { margin: 0; line-height: 1.78; }
+    .chat-note { margin: 1rem 0 0; color: var(--muted); font-size: .85rem; }
+    .chat-compose { padding: 1rem 1.2rem 1.2rem; background: #fbfcfe; border-top: 1px solid var(--line); }
+    .chat-compose label { display: block; margin-bottom: .45rem; color: #47546b; font-size: .83rem; font-weight: 750; }
+    .compose-row { display: flex; align-items: end; gap: .65rem; }
+    .compose-row textarea { flex: 1; min-height: 58px; max-height: 150px; resize: vertical; padding: .8rem .9rem; border: 1px solid #d6deea; border-radius: 12px; background: white; color: var(--ink); }
+    .compose-row textarea:focus { outline: 3px solid rgba(49, 86, 200, .14); border-color: var(--blue); }
+    .send-button { min-height: 46px; padding: .65rem 1rem; border: 0; border-radius: 11px; background: #dce3f2; color: #65728a; font-weight: 750; cursor: not-allowed; }
+    .coming-soon { margin: .55rem 0 0; color: var(--muted); font-size: .76rem; }
+    .toolbox { padding: 1.2rem; }
+    .strategy-header { margin: 0 0 1rem; }
+    .strategy-group { margin: 0 0 .65rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: white; }
+    .strategy-group > summary { position: relative; list-style: none; padding: .9rem 2.5rem .9rem .95rem; color: #243552; font-size: .91rem; font-weight: 750; cursor: pointer; }
+    .strategy-group > summary::-webkit-details-marker { display: none; }
+    .strategy-group > summary::after { content: "+"; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--blue); font-size: 1.2rem; }
+    .strategy-group[open] > summary { background: #f6f8ff; color: var(--blue-dark); }
+    .strategy-group[open] > summary::after { content: "−"; }
+    .strategy-body { padding: .75rem .95rem 1rem; border-top: 1px solid var(--line); color: #46546d; font-size: .86rem; }
+    .strategy-body p { margin: .35rem 0 .65rem; }
+    .strategy-body p:last-child { margin-bottom: 0; }
+    .strategy-body ul, .strategy-body ol { padding-left: 1.3rem; margin: .35rem 0 .75rem; }
+    .strategy-body li { margin: .35rem 0; }
+    .strategy-body details { margin: .55rem 0; border-left: 3px solid #d8e2ff; padding-left: .7rem; }
+    .strategy-body details summary { color: #29499f; font-weight: 700; cursor: pointer; }
+    .example { padding: .6rem .75rem; margin: .5rem 0; border-radius: 9px; background: #f5f7fb; color: #384967; }
+    .tip { padding: .7rem .8rem; margin-top: .7rem; border-radius: 10px; background: #eff8f6; color: #245c58; }
+    a { color: #294db5; text-underline-offset: 2px; }
+    a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid rgba(49, 86, 200, .32); outline-offset: 2px; }
+    .table-wrap { overflow-x: auto; margin: .65rem 0; }
+    table { width: 100%; min-width: 460px; border-collapse: separate; border-spacing: 0; font-size: .8rem; }
+    th, td { width: 33.333%; padding: .55rem; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+    th { font-weight: 750; }
+    th:first-child { background: #eaf6ed; } th:nth-child(2) { background: #fff7df; } th:nth-child(3) { background: #fdecec; }
+    td { height: 54px; background: white; }
+    td[contenteditable="true"]:focus { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .table-hint { color: var(--muted); font-size: .77rem; }
+    footer { max-width: 1480px; padding: 0 clamp(1rem, 3vw, 2rem) 1.5rem; margin: 0 auto; color: #7a879b; font-size: .78rem; }
+    @media (max-width: 930px) { .workspace { grid-template-columns: 1fr; } .chat-panel { min-height: 480px; } }
+    @media (max-width: 560px) {
+      .topbar-inner { align-items: flex-start; }
+      .process-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .process-button { padding: .6rem .45rem; font-size: .84rem; }
+      .compose-row { align-items: stretch; flex-direction: column; }
+      .send-button { align-self: flex-end; }
+      .toolbox { padding: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">L</div>
+        <div>
+          <h1>Digital lesen</h1>
+          <p class="subtitle">Dein Lernraum für selbstständiges Recherchieren</p>
+        </div>
+      </div>
+      <nav class="process-nav" aria-label="Teilprozesse des digitalen Lesens">
+        <button class="process-button" type="button" aria-current="step">Recherchieren</button>
+        <button class="process-button" type="button" disabled aria-label="Navigieren – kommt später">Navigieren</button>
+        <button class="process-button" type="button" disabled aria-label="Bewerten – kommt später">Bewerten</button>
+        <button class="process-button" type="button" disabled aria-label="Synthetisieren – kommt später">Synthetisieren</button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="page-intro"><div class="eyebrow">Teilprozess 1</div><h2>Recherchieren</h2></div>
+    <div class="workspace">
+      <section class="panel chat-panel" aria-labelledby="chat-heading">
+        <div class="panel-heading"><h3 id="chat-heading">Dein Lern-Chat</h3><p>Plane deinen nächsten Schritt und denke über dein Vorgehen nach.</p></div>
+        <div class="chat-content">
+          <div class="welcome">
+            <div class="agent-label"><span class="agent-dot" aria-hidden="true"></span>Dein didaktischer Agent</div>
+            <p>Du möchtest gerne recherchieren. Dazu hast du schon etwas im Unterricht gelernt. Nun bist du an der Reihe, das selbst auszuprobieren. Ein didaktischer Agent unterstützt dich. Du kannst mit ihm im Textfeld hierunter chatten und er wird dich durch den Prozess leiten. In der Tool-Box rechts findest du Strategien, die du beim Recherchieren anwenden kannst. Wenn du etwas dazu nicht verstehst, kannst du ebenfalls deinen Agenten fragen.</p>
+          </div>
+          <p class="chat-note">Hier kannst du später Fragen stellen, deinen Plan überprüfen und bei Bedarf neue Wege ausprobieren.</p>
+        </div>
+        <form class="chat-compose" aria-label="Nachricht an den didaktischen Agenten">
+          <label for="message">Deine Nachricht</label>
+          <div class="compose-row"><textarea id="message" placeholder="Schreibe hier deine Frage …" disabled aria-describedby="chat-status"></textarea><button class="send-button" type="button" disabled>Senden</button></div>
+          <p class="coming-soon" id="chat-status">Der Chat wird später mit einem KI-Dienst verbunden.</p>
+        </form>
+      </section>
+
+      <aside class="panel toolbox" aria-labelledby="toolbox-heading">
+        <div class="strategy-header"><div class="eyebrow">Deine Toolbox</div><h3 id="toolbox-heading">Strategien zum Recherchieren</h3><p>Öffne einen Bereich, um die Strategien zu entdecken.</p></div>
+
+        <details class="strategy-group" open>
+          <summary>Welche Suchmaschine passt?</summary>
+          <div class="strategy-body">
+            <p>Suchmaschinen unterscheiden sich darin, welche Quellen sie durchsuchen können.</p>
+            <ul>
+              <li><strong>Übergreifende Suchmaschinen</strong> durchsuchen unterschiedliche Webseiten und Dokumentarten im Internet. Beispiele: Ecosia oder Google. Viele KI-Tools kannst du ebenfalls um eine Internetsuche bitten.</li>
+              <li><strong>Spezialisierte Suchmaschinen</strong> suchen zu einem festgelegten Thema oder Dokumenttyp, zum Beispiel Shazam zu Musik oder Google Scholar zu wissenschaftlichen Arbeiten.</li>
+              <li><strong>Websitebeschränkte Suchmöglichkeiten</strong> durchsuchen nur eine Website oder Plattform. Über das Suchfeld der Wikipedia findest du zum Beispiel Ergebnisse aus Wikipedia; bei TikTok suchst du innerhalb von TikTok.</li>
+            </ul>
+            <div class="tip"><strong>Tipp:</strong> Du musst dich nicht für nur eine Suchmaschine entscheiden. Für einen ersten Überblick kann eine übergreifende Suche sinnvoll sein. Wenn du eine passende Website kennst, kannst du dort gezielter weitersuchen. Eine spezialisierte Suche hilft, wenn es sie für dein Thema oder den benötigten Dokumenttyp gibt.</div>
+          </div>
+        </details>
+
+        <details class="strategy-group">
+          <summary>Wie suche ich am besten?</summary>
+          <div class="strategy-body">
+            <p>Um zu finden, was du suchst, kannst du deine Suchanfrage unterschiedlich formulieren und verfeinern.</p>
+            <ul>
+              <li>Eine Frage als ganzen Satz kann ein guter Anfang sein: <span class="example">Wann wurde der erste Computer erfunden?</span> Nicht jedes Suchfeld eignet sich dafür. Mit einzelnen Suchbegriffen geht die Suche oft gezielter und schneller.</li>
+              <li>Setze eine genaue Wortkombination in Anführungszeichen, wenn die Wörter genau so zusammen vorkommen sollen: <span class="example">„Kölner Dom“</span></li>
+              <li>Probiere ähnliche Begriffe (Synonyme) und gegebenenfalls Suchbegriffe in anderen Sprachen. Zum Thema Klimawandel könntest du zum Beispiel auch „Erderwärmung“, „globale Erwärmung“ oder „climate change“ suchen.</li>
+            </ul>
+            <h4>Suchoperatoren</h4>
+            <p>Operatoren sind Hinweise, mit denen du einer Suchmaschine genauer sagst, wonach sie suchen soll. Die Unterstützung einzelner Operatoren kann je nach Suchmaschine unterschiedlich sein.</p>
+            <ul>
+              <li><strong>UND</strong> – beide Begriffe sollen vorkommen: <span class="example">Essen UND Gesundheit</span></li>
+              <li><strong>ODER</strong> – mindestens einer der Begriffe soll vorkommen: <span class="example">Lieblingsessen ODER Leibgericht</span></li>
+              <li><strong>−</strong> – einen Begriff ausschließen: <span class="example">Schauspielstudium -Theater</span></li>
+              <li><strong>filetype:</strong> – nach einem Dateityp suchen: <span class="example">Fotosynthese filetype:pdf</span></li>
+              <li><strong>@</strong> – Inhalte eines sozialen Netzwerks suchen: <span class="example">Schulstreik @instagram</span></li>
+              <li><strong>site:</strong> – Ergebnisse auf eine Website begrenzen: <span class="example">methodenpool site:mercator-institut.uni-koeln.de</span></li>
+            </ul>
+            <p><a href="https://www.iway.ch/ueber-iway/blog/13-tipps-fuer-eine-erfolgreiche-suche-im-internet/" target="_blank" rel="noopener noreferrer">Weitere Tipps zu booleschen Operatoren</a></p>
+            <h4>Suchfilter</h4>
+            <p>Mit Filtern kannst du Suchergebnisse eingrenzen, zum Beispiel nach:</p>
+            <ul><li>Zeitraum (z. B. letzte 24 Stunden)</li><li>Medienart (z. B. Nachrichten oder Bilder)</li><li>Sprache (z. B. Deutsch oder beliebige Sprache)</li></ul>
+          </div>
+        </details>
+
+        <details class="strategy-group">
+          <summary>Wie kann ich Suchergebnisse bewerten?</summary>
+          <div class="strategy-body">
+            <p>Schon beim Durchsehen der Treffer kannst du überlegen, welche davon für deine Frage nützlich sein könnten.</p>
+            <ul>
+              <li><strong>KI-Antwort:</strong> Eine KI-Zusammenfassung kann einen ersten Überblick geben. KI kann sich aber irren. Klicke deshalb auf die angegebenen Links und prüfe die Informationen selbst.</li>
+              <li><strong>Persönliche Suchhistorie:</strong> Suchergebnisse können davon beeinflusst sein, wonach du früher gesucht hast oder an welchem Ort du dich befindest.</li>
+              <li><strong>Metadaten:</strong> Achte auf zusätzliche Informationen wie Autor:in, Veröffentlichungsdatum und den Hinweis „Anzeige“. Überlege auch: Ist erkennbar, wer hinter dem Beitrag steht? Kann und will diese Quelle dir bei deiner Frage weiterhelfen?</li>
+              <li><strong>Ergebnisse sortieren:</strong> Trage erste Einschätzungen in die Tabelle ein. Grün bedeutet „geeignet“, Gelb „noch einmal überprüfen“ und Rot „ungeeignet“. Was geeignet ist, hängt von deinem Recherche-Ziel ab: Für Meinungen können andere Quellen passen als für überprüfbare Fakten.</li>
+            </ul>
+            <p><strong>Deine Einschätzung:</strong></p>
+            <div class="table-wrap">
+              <table aria-label="Tabelle zum Einschätzen von Suchergebnissen">
+                <thead><tr><th scope="col">🟢 Geeignet</th><th scope="col">🟡 Noch einmal überprüfen</th><th scope="col">🔴 Ungeeignet</th></tr></thead>
+                <tbody>
+                  <tr><td contenteditable="true" aria-label="Geeignete Quelle, Zeile 1"></td><td contenteditable="true" aria-label="Noch zu überprüfende Quelle, Zeile 1"></td><td contenteditable="true" aria-label="Ungeeignete Quelle, Zeile 1"></td></tr>
+                  <tr><td contenteditable="true" aria-label="Geeignete Quelle, Zeile 2"></td><td contenteditable="true" aria-label="Noch zu überprüfende Quelle, Zeile 2"></td><td contenteditable="true" aria-label="Ungeeignete Quelle, Zeile 2"></td></tr>
+                  <tr><td contenteditable="true" aria-label="Geeignete Quelle, Zeile 3"></td><td contenteditable="true" aria-label="Noch zu überprüfende Quelle, Zeile 3"></td><td contenteditable="true" aria-label="Ungeeignete Quelle, Zeile 3"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-hint">Klicke in ein Feld, um deine Notizen einzutragen. Die Einträge werden beim Neuladen noch nicht gespeichert.</p>
+          </div>
+        </details>
+
+        <details class="strategy-group">
+          <summary>Wie kann ich meine Ergebnisse sichern?</summary>
+          <div class="strategy-body">
+            <p>Überlege zuerst, nach welchen Regeln du deine Quellen sortieren möchtest. Für eine Argumentation könnten das zum Beispiel Pro- und Kontra-Argumente sein. Bei einem Thema mit historischer Entwicklung kannst du Quellen nach Epochen oder Zeiträumen ordnen.</p>
+            <h4>Quellen mit Tabgruppen bündeln</h4>
+            <p>Mit Tabgruppen kannst du geöffnete Suchergebnisse im Browser sammeln und leichter wiederfinden. Die genaue Bedienung hängt vom Browser ab. Dein Dokument beschreibt diese Schritte am Beispiel Firefox:</p>
+            <ol><li>Öffne die Suchergebnisse, die du relevant findest.</li><li>Wähle beim ersten Ergebnis „Tab zu neuer Gruppe hinzufügen“ und gib der Gruppe einen passenden Namen, zum Beispiel „Pro“.</li><li>Ordne weitere passende Quellen der Gruppe zu.</li><li>Erstelle bei Bedarf zusätzliche Gruppen, bis deine Ergebnisse sortiert sind.</li></ol>
+            <h4>Links in Ordnern speichern</h4>
+            <p>Du kannst Links auch in Ordnern auf deinem Computer speichern. Überlege zuerst, welche Ordnerstruktur dir hilft, die Quellen wiederzufinden.</p>
+            <ol><li>Öffne den Browser mit den Suchergebnissen und daneben den Ordner, in dem du die Links sammeln möchtest.</li><li>Ziehe das Symbol links neben der Internetadresse in den vorbereiteten Ordner.</li><li>Gib dem gespeicherten Link bei Bedarf einen aussagekräftigen Namen.</li></ol>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <footer>Eine Lernumgebung für digitale Lesekompetenz · Die Chat-Anbindung folgt in einem späteren Schritt.</footer>
+</body>
+</html>
